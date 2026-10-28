@@ -4,6 +4,9 @@ theme:
   light: light
 setupVersion: 2
 defaultThinkingLevel: auto
+retry:
+  waitForUsageReset: true
+  maxDelayMs: 0
 modelRoles:
   smol: anthropic/claude-haiku-5-5:high
   tiny: anthropic/claude-haiku-5-5:medium
