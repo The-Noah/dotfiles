@@ -1,4 +1,11 @@
 providers:
+  anthropic:
+    modelOverrides:
+      claude-opus-5-5:
+        thinking:
+          mode: anthropic-adaptive
+          efforts: [low, medium, high]
+          supportsDisplay: true
   openrouter:
     modelOverrides:
       moonshotai/kimi-k3:

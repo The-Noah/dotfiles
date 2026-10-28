@@ -17,10 +17,14 @@ modelRoles:
   slow: anthropic/claude-fable-5-1
 task:
   enableEffort: true
+  maxEffort: high
   showResolvedModelBadge: true
   agentModelOverrides:
     scout: "@smol"
-    sonic: "@tiny"
+    sonic: "@smol"
+    task: "@default"
+    reviewer: "@slow:high"
+    security-reviewer: "@slow:high"
   softRequestBudget: 80
 disabledExtensions: []
 tools:
@@ -54,9 +58,13 @@ bashInterceptor:
   patterns:
     - pattern: ^\s*(pnpm|npm|yarn|bun|npx|pnpx|vite|nodemon)\s+(run\s+)?(dev|start|serve|watch|preview)\b
       tool: hub
-      message: "A dev server is almost certainly already running: list its port with `node ~/.omp/agent/bin/dev-servers.mjs` and reuse it. Only when nothing is listening, start a supervised process with the `hub` tool (op:\"start\")."
+      message: 'A dev server is almost certainly already running: list its port with `node ~/.omp/agent/bin/dev-servers.mjs` and reuse it. Only when nothing is listening, start a supervised process with the `hub` tool (op:"start").'
 bash:
   patterns:
+    - match: "*pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*env.prod*"
+      approval: deny
     - match: "*--no-preserve-root*"
       approval: deny
     - match: "*shred /dev/*"
@@ -265,7 +273,7 @@ bash:
     - match: "*npm self-update*"
       approval: prompt
       eval: true
-    - match: "yarn"
+    - match: yarn
       approval: prompt
       eval: true
     - match: "*yarn add *"
@@ -517,10 +525,10 @@ bash:
     - match: "*yay -U *"
       approval: prompt
       eval: true
-    - match: "paru"
+    - match: paru
       approval: prompt
       eval: true
-    - match: "yay"
+    - match: yay
       approval: prompt
       eval: true
     - match: "*omp install *"
