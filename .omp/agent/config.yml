@@ -10,8 +10,8 @@ retry:
 modelRoles:
   smol: anthropic/claude-haiku-5-5:high
   tiny: anthropic/claude-haiku-5-5:medium
-  designer: openrouter/moonshotai/kimi-k3:high
-  vision: openrouter/moonshotai/kimi-k3:max
+  designer: openrouter/moonshotai/kimi-k3.1-pro:max
+  vision: openrouter/moonshotai/kimi-k3.1-pro:max
   advisor: openrouter/z-ai/glm-5.3-flash:max
   default: anthropic/claude-opus-5-5:high
   slow: anthropic/claude-fable-5-1
