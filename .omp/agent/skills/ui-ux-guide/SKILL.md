@@ -1,6 +1,6 @@
 ---
 name: ui-ux-guide
-description: Project-independent UI/UX rules. Use whenever creating, editing, designing, or reviewing any user-facing surface (pages, forms, modals, components, dashboards, dialogs, panels, tables, paywalls, anything that renders). Covers the reuse procedure, token discipline, scannable layout (edge-locked alignment, relative emphasis, container nesting, row differentiation), optimistic-update policy, required button/input states, feedback and wait-time UX, modern CSS (floating panels, anchor positioning, scroll-margin, scroll-snap, `:user-invalid`, `:focus-visible`, the `lh` unit, `field-sizing: content`), rendered-UI verification, dashboard density, behavioral design, paywall structure (one offer, annual default, trial over discount), product loops, premium feel (undo, error recovery, cross-screen consistency, designed failure/offline/empty states, breaking the product on purpose), reading intent (when a click should wait, submenu aim triangles, tooltip warm-up, drag auto-scroll, act-then-undo over confirm modals, autosave, commit on release), and trust around money (looking established, fees shown before payment, irreversible-loss warnings, designed transaction status screens, freeze and hide-balance switches, reachable human support). Pair with the project's `design-system` skill when one exists; it names the tokens, components and commands.
+description: Project-independent UI/UX rules. Use whenever creating, editing, designing, or reviewing any user-facing surface (pages, forms, modals, components, dashboards, dialogs, panels, tables, cards, paywalls, anything that renders). Covers the reuse procedure, token discipline, scannable layout (edge-locked alignment, relative emphasis, container nesting, row differentiation), optimistic-update policy, required button/input states, feedback and wait-time UX, modern CSS (floating panels, anchor positioning, scroll-margin, scroll-snap, `:user-invalid`, `:focus-visible`, the `lh` unit, `field-sizing: content`, `text-box` trim, `corner-shape`, subgrid, container queries), rendered-UI verification, dashboard density, behavioral design, paywall structure (one offer, annual default, trial over discount), product loops, onboarding that sets the product up instead of explaining it, purpose before pattern (every part borrowed from another product answers a question in this one, Tesler's law), premium feel (undo, error recovery, cross-screen consistency, linked records and hover previews instead of sidebar round trips, designed failure/offline/empty states, breaking the product on purpose), reading intent (when a click should wait, submenu aim triangles, tooltip warm-up, drag auto-scroll, act-then-undo over confirm modals, autosave, commit on release), trust around money (looking established, fees shown before payment, irreversible-loss warnings, designed transaction status screens, freeze and hide-balance switches, reachable human support), and cards (layout before the box, nested corner radius, padding against radius, browse cards that win the click, cards versus rows, pricing-card emphasis and alignment, answering the worry beside the button). Pair with the project's `design-system` skill when one exists; it names the tokens, components and commands.
 ---
 
 # UI/UX guide
@@ -14,9 +14,10 @@ Do these in order before writing any markup:
 1. **Inventory existing components.** List the project's component directory and name the candidates you'll reuse. If something close exists (modal, card, data table, empty state, async button, dropdown, action menu, spinner), reuse it instead of reinventing it.
 2. **Inventory existing tokens.** Colors, radii, shadows, widths and z-indexes live in the project's token file. If a value isn't there, find the closest token or add a new one to that file. Never inline a literal in a component.
 3. **Pick a canonical reference.** Find the closest existing surface that does something similar and mirror its shape (layout file, data loading, mutation pattern).
-4. **State the plan in one or two lines** before editing: components used, tokens used, reference file. Then edit.
+4. **Answer four questions.** Why would someone open this? What are they in the middle of when they do? What will they want to know or do next? What are you leaving out? Parts that come from the project's own canonical reference (step 3) stay, so screens stay consistent (§18 One structure per job). Depart from the reference only when it is itself poor, and say so in the plan. Every element taken from another product has to answer one of the questions in this product. One that answers none is copied form, so drop it (§15 Purpose before pattern).
+5. **State the plan in one or two lines** before editing: components used, tokens used, reference file, and what you're leaving out. Then edit.
 
-Skip 1 to 3 and you will invent duplicate components and styles. A lint hook can block a hex literal. Nothing blocks a second modal, so that part is on you.
+Skip 1 to 3 and you will invent duplicate components and styles. A lint hook can block a hex literal. Nothing blocks a second modal, so that part is on you. Skip 4 and you build the average of every app you've seen.
 
 ## 1. Reuse rules (hard)
 
@@ -48,7 +49,7 @@ Nobody reads a screen top to bottom. A user arrives with one question ("when is 
 - **4pt grid.** Spacing values: `0.25rem`, `0.5rem`, `0.75rem`, `1rem`, `1.5rem`, `2rem`. Never `0.3rem`, `0.6rem`, `13px`.
 - **Edge-lock, don't center.** Read a receipt: item names flush left, prices flush right, nothing floating in the middle. Do the same for any row that pairs a thing with its value (list item + status, field + amount, name + timestamp, label + count): `display: flex; justify-content: space-between`, or a grid whose trailing column is `text-align: right`. Two hard edges give the eye two reliable scan columns, which is exactly why a receipt needs no dividers, leader dots or boxes. Centered text inside a row or card body destroys both edges and makes the user re-find the start of every line. Center only genuinely standalone content: an empty state, a modal's single confirm action, a marketing hero.
 - **Alignment instead of decoration.** When a block reads as unstructured, the fix is almost always alignment, not a divider, border, or extra padding. Line up the left edges, line up the right edges, share a baseline. Add a rule line only when two adjacent groups must be separated and spacing genuinely cannot do it.
-- **Hierarchy via size and weight**, not color. Primary actions are larger or filled; secondary ones are smaller or outlined.
+- **Hierarchy via size and weight**, not color. Primary actions are larger or filled; secondary ones are smaller or outlined. The one exception is a selection state: the recommended or selected card in a set may carry an accent border and the lighter background, next to the only filled button (§21 Pricing cards).
 - **Emphasis is relative, never absolute.** An element stands out only by contrast with its immediate neighbors. A filled accent button among five other filled buttons is invisible; the same button beside plain text links is unmissable. To emphasize something, demote what surrounds it (sibling actions become ghost or text buttons, sibling weight drops to normal, sibling color drops to the muted text color) rather than piling more weight onto it. One primary emphasis per view: if two things shout, neither does.
 - **Whitespace groups.** Related items sit together (small gap); groups are separated (larger gap or divider).
 - **Dissolve containers.** A card inside a card inside a panel is borders on borders, and every nesting level costs padding and adds a line to parse. Prefer one container whose internal structure comes from rows and columns: a single border divider between rows, or a column gap, does the job a nested card was doing. Rule of thumb: at most one level of visible container (border, background, or shadow) at a time, and inside it, structure with alignment, spacing, and dividers. A nested card that exists only to group two fields should be deleted and grouped with spacing.
@@ -114,7 +115,7 @@ Inputs additionally need:
 ## 9. Depth & overlays
 
 - **Shadows sparingly.** The small shadow for cards, the medium one for menus, the large one only for top-of-stack modals. Higher blur with lower opacity reads as subtle.
-- **Card depth via a lighter background**, not a bigger shadow.
+- **Card depth via a lighter background**, not a bigger shadow. The card the user acts on gets it; a box that only separates information gets a thin border (§21).
 - **Text over images**: a gradient (`linear-gradient(to top, <overlay token>, transparent)`) or progressive blur. Never a flat black tint, and use overlay tokens, not raw rgba.
 
 ## 10. Micro-interactions
@@ -307,6 +308,85 @@ Drop the special-case override. Instead of bordering every item and then resetti
 
 Combine with `:has()` for precise targeting (`.list:not(:has(.item))` means empty), though a real empty state should use the empty-state component (§7).
 
+### Offscreen sections: `content-visibility: auto`
+
+`content-visibility: auto` tells the browser to skip style, layout and paint for an element while it is offscreen, and to render it just before it scrolls into view. On a long page built from independent chunks (feed items, blog stories, docs sections, settings groups), it cuts the rendering cost of initial load by 50% or more, the figure the [web.dev article](https://web.dev/articles/content-visibility) expects. Its travel-blog example dropped rendering time from 232ms to 30ms. Less rendering work on the main thread can also help INP. Baseline Newly available since September 15, 2025, in all three major engines (Chrome 85, Firefox 125, Safari 18). A browser without it renders everything, as before.
+
+```scss
+.story {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+```
+
+- **Always pair it with `contain-intrinsic-size`.** An offscreen element lays out as if it were empty, so with no placeholder size it collapses to 0 height and the scrollbar jumps as sections render in. `auto 600px` starts from the estimate, then remembers each section's last rendered size, so scrolling back up doesn't snap it back to the estimate. Pick the estimate from the typical rendered height.
+- **Chunks, not rows, and nothing above the fold.** Put it on the repeating section. Content that is on screen at load has nothing to skip.
+- **It contains the element.** It always gets layout, style and paint containment. Descendants can't paint outside its box, and absolutely positioned children anchor to it. A menu, tooltip or badge that overflows a section gets clipped unless it renders in the top layer through the shared floating-panel mechanism.
+- **Don't measure skipped subtrees.** Reading `getBoundingClientRect()`, `offsetHeight` or similar on content inside a skipped section forces the browser to render it, which throws away the saving.
+- **Accessibility.** Offscreen content stays in the DOM and the accessibility tree, so find-in-page, fragment links (§11 Fragment jumps) and screen readers still reach it. The flip side is that a landmark hidden with `display: none` or `visibility: hidden` inside a skipped section shows up in the accessibility tree until the section renders. Give it `aria-hidden="true"` as well.
+- **It is not virtualization.** Every node still exists, so DOM size and memory stay the same. It fits hundreds of heavy sections. For thousands of rows, use the project's virtual list.
+
+`content-visibility: hidden` keeps an element unrendered even when it is on screen, and keeps its rendering state cached. Use it for inactive SPA views and tab panels that stay mounted. Showing one again skips the full re-render that `display: none` forces, because `display: none` throws the rendering state away. Facebook measured back navigations up to 250ms faster this way. `visibility: hidden` is no substitute, since the element still takes up space and the browser keeps updating its rendering while hidden.
+
+### Optical padding: `text-box`
+
+Every line of text sits in a box taller than its letters, and half the leading lands above the first line and below the last. Give a card equal padding on all four sides and the top and bottom still look larger than the sides. `text-box: trim-both cap alphabetic` trims the first line down to the cap height and the last line to the baseline, so the padding you set is the padding you see. Baseline 2026, newly available since August 2026. An older browser keeps the leading, which is how the card looks today.
+
+```scss
+.card > .body {
+  padding: var(--pad);
+  text-box: trim-both cap alphabetic;
+}
+```
+
+Put it on the padded block whose edges you want even, not globally. On every paragraph it would also shrink the gaps between stacked blocks.
+
+### Smoother corners: `corner-shape`
+
+`corner-shape: squircle` draws a corner whose curve eases in, like Apple's app icons, instead of a circular arc. `border-radius` still sets the size, so the radius token stays the source. As of December 2026 Chrome and Edge 139+ ship it, Safari has it in beta and Firefox doesn't. Every other browser draws the normal round corner, so it is a safe enhancement. It is a brand decision like the radius itself (§21), so set it in the global layer beside the radius tokens, never per component.
+
+### Shared rows across sibling cards: `subgrid`
+
+When cards in a row must line up internally (plan name, price, button and features at the same heights in every pricing card), let each card borrow its parent's row tracks. `margin-top: auto` only pushes the last element down. Subgrid aligns every row.
+
+```scss
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem; /* between cards and between wrapped lines */
+
+  > .plan {
+    display: grid;
+    grid-row: span 4; /* name, price, button, features */
+    grid-template-rows: subgrid;
+    row-gap: 0.75rem; /* inside the card, overrides the parent's */
+  }
+}
+```
+
+Each wrapped line of cards gets its own four tracks, so this keeps working when the grid drops to one column. Baseline since 2023.
+
+### Components that fit their slot: container queries
+
+A card that changes layout with the viewport breaks when the same card sits in a sidebar on a wide screen. Query the space the card was given instead. `container-type: inline-size` on the card makes it the container, and its children respond to its width. Baseline since 2023.
+
+```scss
+.card {
+  container-type: inline-size;
+
+  > .body {
+    display: grid;
+    gap: 0.75rem;
+
+    @container (min-width: 32rem) {
+      grid-template-columns: 2fr 3fr;
+    }
+  }
+}
+```
+
+An element can't query its own size, so style the card's children, not the card.
+
 ## 12. After editing
 
 1. Run the project's checks once, at the end of the task. The project skill names them.
@@ -339,7 +419,8 @@ Combine with `:has()` for precise targeting (`.list:not(:has(.item))` means empt
 - A separate color variable for a border or icon that should track its text with `currentColor`.
 - A new literal for a one-off lighter or darker shade of an existing token, instead of deriving it with `oklch(from var(--token) ...)`.
 - A special-case override (border-all-then-reset-last) where `:not(:last-child)` is cleaner.
-- A first-run tutorial modal or feature tour where a constrained first path would teach the same thing (§17).
+- A first-run tutorial modal or slide-through feature tour that explains the app instead of setting it up (§17).
+- An onboarding question whose answer the signup, invite, SSO profile or browser already supplied, or whose answer changes nothing that gets built (§17).
 - Sending a user who hit a locked feature off to the pricing page instead of rendering the gate in place (§16, §17).
 - A mutation that refreshes only the acting user's view of a row several people edit (§17 Multiplayer).
 - One-off purchases (credit packs, single unlocks) sitting beside the plans on the main subscription paywall (§16 Paywalls).
@@ -349,17 +430,23 @@ Combine with `:has()` for precise targeting (`.list:not(:has(.item))` means empt
 - Making the primary action louder instead of making its neighbors quieter (§4).
 - A long list of identical text rows with no avatar, chip, icon, or grouping for the eye to land on (§14).
 - A sentence or tooltip explaining something a small diagram, icon, or preview would show outright (§14).
+- An element copied from another product that answers no question in this one, such as an email in a single-account menu (§15).
+- Three selects (day, month, year) for a date the user picks relative to today (§15).
 - A sticky header subtracted in JS on an anchor jump instead of `scroll-margin-block-start` on the target (§11).
 - A horizontally scrolling tab or chip strip with no snap points, or `mandatory` snapping on a strip of many small items (§11).
 - Styling `:invalid`/`:valid`, which paints required fields red before the user has typed (§11).
 - A bare `:focus` ring on a button, link or trigger, which flashes on every mouse click; use `:focus-visible` (§11).
 - Line-count heights written in `em`/`rem` instead of `lh` (§11).
 - A JS textarea resizer where `field-sizing: content` does the job (§11).
+- `content-visibility: auto` with no `contain-intrinsic-size`, so offscreen sections collapse to zero height and the scrollbar jumps as they render (§11).
+- `display: none` on a mounted view or tab panel the user switches back to often, where `content-visibility: hidden` would keep its rendering cached (§11).
 - A happy-path-only screen whose error, offline, empty and expired states fall through to framework defaults (§18).
 - Clearing the user's input after a failed submit (§18).
 - One concept or action named two ways on two screens ("workspace" here, "team" there; "Delete" here, "Remove" there) (§18).
 - "Something went wrong" with no cause and no next step (§18).
 - A flow that ends in a bare redirect with no word on what was saved or what comes next (§18).
+- A detail page that names a related record (project, owner, customer) in plain text when that record has its own page (§18).
+- A hover preview that dumps every field of its target instead of what the current page needs to know about it (§18).
 - A double-click or long-press action that competes with the single action and fires without waiting, or a wait added where the second input only extends the first (§19).
 - A submenu that closes when the pointer cuts diagonally toward it, or one held open by a plain close timeout instead of the aim triangle (§19).
 - A confirm modal on a reversible action where acting at once plus an Undo toast would do (§19).
@@ -370,6 +457,17 @@ Combine with `:has()` for precise targeting (`.list:not(:has(.item))` means empt
 - A risk of irreversible loss (wrong network, wrong account number) explained only in a tooltip, help page or the terms (§20).
 - Freeze, spending limits or balance hiding buried in settings instead of one tap from the main view (§20).
 - Reward promos scattered across screens instead of one rewards history (§20).
+- A box holding together a group whose layout has no hierarchy, where fixing the layout would make the box unnecessary (§21).
+- The same radius on a rounded element and the rounded container around it, so the gap swells at the corners (§21).
+- A large radius with padding smaller than it, so content pokes into the curve (§21).
+- A browse card that is the detail page shrunk down, carrying fields nobody needs to decide on the click (§21).
+- A rating shown as zero, or hidden, for an item that has no reviews yet instead of saying it is new (§21).
+- An icon over a photo with no fill or edge, so it disappears on light or dark images (§21).
+- A button nested inside a card's link (§21).
+- Equal row and column gaps in a card grid with text under each image (§21).
+- A card grid for items the user compares by number or name (§21).
+- Pricing cards with identical buttons and no recommended plan, or with prices and buttons that drift out of line across cards (§21).
+- A pay, book or signup button with nothing under it to answer the worry the user has at that click (§21).
 
 ## 14. Dashboard design principles
 
@@ -388,7 +486,7 @@ Three principles for dashboards, tables, and dense data surfaces. They assume th
 
 - **Hierarchy of actions**: keep the primary action visible and inline. Tuck secondary and infrequent actions (share, remove, duplicate, export) into a hover-revealed menu or an overflow (`⋯`) button (§11 Floating panels). Don't line up ten equal-weight buttons per row.
 - **Spectrum of explicitness**: reveal functionality as the user explores or triggers it (hover, focus, expand) instead of showing everything at once.
-- **Onboarding**: sequence complex functionality. Don't dump a fully loaded dashboard or a dense modal on a first-time user. Introduce key actions with progressive tooltips.
+- **Onboarding**: sequence complex functionality. Don't dump a fully loaded dashboard or a dense modal on a first-time user. Introduce key actions with progressive tooltips, and set the workspace up rather than explaining it (§17 Implicit onboarding).
 - **Bushnell's Law: easy to learn, difficult to master.** The first screen exposes one obvious path. Depth stays reachable but out of the way, so power users find keyboard shortcuts, bulk actions, saved filters and advanced settings by exploring rather than by being shown them on day one. Depth nobody discovers is wasted work; depth on the first screen is a wall. Ship both layers, ordered.
 
 ### Invisible UI (the hidden half is the craft)
@@ -401,11 +499,19 @@ Three principles for dashboards, tables, and dense data surfaces. They assume th
 
 The test for every element is **"Does this add value, or is it a distraction?"**, not "how minimal can I make this?" Empty space is not automatically better, and removing a useful affordance to chase a clean look is a regression.
 
-- **Hierarchy over minimalism.** Don't delete elements just to gain white space. Use typography, color and spacing to build a clear hierarchy so the eye knows where to land first. A crowded but ordered screen beats a sparse but flat one.
+- **Hierarchy over minimalism.** Don't delete elements just to gain white space. Use typography, color and spacing to build a clear hierarchy so the eye knows where to land first. A crowded but ordered screen beats a sparse but flat one. Browse cards are the exception: their only job is winning the click, so fields that don't change the click move to the detail page (§21).
 - **Context matters.** When a user searches or acts, give context (snippet previews, search suggestions, a helpful empty state with next steps) instead of a bare list or a naked "No results found".
 - **Design for utility.** Sometimes more is better. Tooltips on charts, progress indicators during loads, inline hints: if an element carries information the user needs, it improves usability regardless of element count.
 - **Structure complex information.** For data-heavy surfaces or walls of text, group related items rather than deleting them; §4 (edges, grouping, dissolved containers) and §14 (row anchors, grouping headers) have the mechanics. Drop redundant labels when the value is self-evident, and keep critical actions consistently styled so they stay findable.
 - **Add depth and delight.** Use depth (shadow tokens, highlights) and subtle gradients so surfaces don't look soulless. Logical grouping plus subtle visual cues turn a basic UI into a finished one, always within the token system (§2).
+
+### Purpose before pattern
+
+AI is good at copying what a component looks like and bad at knowing why it's there. Herman Miller's Action Office of the 1960s set its panels at 120° so people could stand, sit and rearrange. Offices turned the panels to 90° to fit more desks on a floor, and the cubicle kept the parts but lost the reason. A screen assembled from other products' parts goes the same way. If you don't bring an opinion about what this product is for, you get the average of everything you've seen. This test applies to parts borrowed from other products. The project's own canonical reference is copied on purpose, for consistency (§0 step 3).
+
+- **Every element answers a question in this product.** Notion's account menu shows the email because more accounts and workspaces sit below it, so the email tells you which one you're in. Copied into a single-account app, the email repeats what the user knows, because their name on the trigger already says they're signed in. Fill the menu from what this product's users do there. In a task tracker that means setting an away status, pausing notifications and switching workspace. Leave out anything already one click away, such as help when the help icon is on screen.
+- **Some copied parts keep their meaning.** The down chevron came from dropdowns that really did open downward. It now just says there's a menu here, so a down chevron on an account button whose menu opens upward is fine, and so is the chevrons-up-down icon. The email above is different, because its meaning depended on the accounts listed below it.
+- **The system carries the complexity (Tesler's law).** Larry Tesler, credited with cut, copy and paste, argued that a task's complexity can't be removed, only moved. The code carries it or the user does. Three day/month/year selects are easy to build, and they make the user work out that this Friday falls on the 12th. A calendar grid plus a typed field shows the week and still accepts a typed date. Date pickers moved from selects to calendars around the 2010s for exactly this reason. When two designs differ in who does the work, pick the one that costs the builder more and the user less. The same rule picks a typed field over a calendar for a birth date, because nobody should page back thirty years.
 
 ## 16. Behavioral design (design for how people decide)
 
@@ -453,7 +559,8 @@ Teach through what the interface allows, not through instructions. Narrow early 
 
 - **Restrict the first path.** An account with no data shows one primary action, not the full toolbar (an empty state with a single call to action, §7). Reveal filters, bulk actions and secondary tabs as real rows appear.
 - **Make the valuable action the cheapest one.** Order, size and default the option you want learned so the user stumbles into it (§16 smart defaults). Charging friction for the correct path teaches the wrong lesson.
-- **Copy is the fallback, not the mechanism.** A tour modal or a wall of onboarding text is what you write when the interface failed to teach. Prefer the constrained first path, then progressive tooltips on the few controls that are genuinely non-obvious (§14).
+- **Copy is the fallback, not the mechanism.** A tour modal or a wall of onboarding text is what you write when the interface failed to teach. Prefer the constrained first path, then progressive tooltips on the few controls that are genuinely non-obvious (§14). In an NN/g study of four iOS apps ([Kendrick, 2020](https://www.nngroup.com/articles/mobile-tutorials/)), people who read the slide-through tutorial completed the task 91% of the time against 94% for those who skipped it, were no faster, and rated the task harder.
+- **Set the product up instead of explaining it.** A tour explains the app. Good onboarding builds the workspace this user needs, and it fills in what it can before asking anything. Name, company and avatar come from the signup or SSO profile, the team from the invite or email domain, timezone and locale from the browser, and the use case from the template or link the user arrived through. Ask only when the answer changes what gets built and nothing else can supply it. Preselect the likely answer and allow a skip (§16 smart defaults). A question whose answer changes nothing is a survey, so cut it. Notion and Canva both ask one question, what you'll use them for, because that answer reshapes the whole workspace. Then walk the user through creating their first real object, such as a project with their own name on it, and say that every choice can be changed later so nobody feels locked in. The hard part is choosing which features the first run shows and which it drops, and that choice is why generated apps rarely get onboarding right.
 
 ### Juice: feedback that makes the loop feel alive
 
@@ -493,6 +600,8 @@ Users experience the app as one product, not a stack of screens. Screens generat
 - **One structure per job.** List pages share a layout, detail pages share a layout, settings pages share a layout: header, primary action placement, filter bar, empty state. Copy the canonical reference (§0 step 3) instead of generating a fresh arrangement.
 - **One pattern per interaction.** Deleting a row, editing inline and opening a detail drawer behave the same on every screen that offers them.
 - **Hand-offs carry context.** Breadcrumbs show where the user is (§1). The item they came from stays highlighted. Back restores scroll position. A success toast names what was created and links to it.
+- **Link every noun.** A generated app tends to get one page per prompt (tasks, projects, members, sprints), each wired to the sidebar and none to each other. Checking who works on a task's project then means remembering the project name, opening Projects, finding it and opening it. That's four clicks, and the task is gone. Wikipedia has a navigation menu almost nobody uses, because nearly every noun in an article links to its own page. Wherever a record names another record that has a detail page (project, owner, assignee, customer, invoice), render the name as a link to that page. The sidebar holds starting points. Moving between related records happens through links.
+- **Preview on hover, navigate on click.** A quick answer shouldn't cost the user their place. Hovering a record link opens a preview card after a short dwell (§19 tooltip warm-up), as Wikipedia's page previews do, through the floating-panel mechanism (§11). The card shows what the current page needs to know about the target, not everything about it. From a task, a project card shows its assignees, status and team. It opens on mouse hover only, never on keyboard focus or tap. The card is a shortcut, never the only route. The link still opens the full page, which is how keyboard and touch users get the same answer.
 - Before shipping a new screen, open it beside its two closest siblings and compare copy, structure and action placement.
 
 ### Worst-case moments
@@ -582,3 +691,73 @@ Once the money is in, the worry changes. In Glass and Singer's 1972 noise study,
 - **Let the user hide the balance.** One toggle masks every balance and amount, and the choice persists across sessions. Render a mask ("••••") rather than a CSS blur over the real figure, so the number stays out of the DOM, the clipboard and screen reader output. On mobile, hiding when the phone is laid face down is a cheap extra. A large balance on screen in a café is a real risk: 2025 set a record for wrench attacks, where criminals physically coerce crypto holders into handing over their coins.
 - **Rewards get one home.** When payment runs through a phone wallet, the app and its reward are invisible at the moment of purchase. Plastering rewards over every screen to compensate reads as a scam. Give them one history that lists what each purchase earned ("$0.85 back on Uber"), so every visit shows a quiet reason to keep using the card.
 - **A person one message away.** Support is reachable from every status screen and from the account menu, in channels users already use (email plus a chat app such as WhatsApp or Telegram), and answered by people. Like the noise button, most users never press it. Knowing it's there is what lets them leave the money in.
+
+## 21. Cards: everything about one thing
+
+A card groups everything about one thing: a listing, a plan, a video, a metric. The box around it is the least important part.
+
+### What makes a card
+
+- **Fix the layout before you add a box.** A box makes anything look organized, including a list of same-size labels with equal gaps, so it can hide a layout that is still broken. If a group needs its border to hold together, build the hierarchy and grouping first (§4), then ask whether it still needs a box. YouTube's video cards have none. The thumbnail has its own edge and the title, channel and views sit in a tight layout under it, so each one still reads as a card.
+- **A card makes sense on another page.** Paste the chunk somewhere else. A listing, a plan or a booking form still means something there. A menu doesn't, even with rounded corners, a different shade, a border and a shadow. Card styling doesn't make something a card, and menus and panels follow their own rules (§9, §11 Floating panels).
+- **The strongest card goes on what the user acts on.** When a page has several boxes, the one the user works with (the booking form, the checkout) gets the lighter background and the card shadow so it lifts off the page (§9). A box that only separates information gets a thin border and nothing more. These sit side by side, never one inside another (§4 Dissolve containers).
+- **A box doesn't fix weak hierarchy.** A stat card of four same-weight lines is still four same-weight lines with a border. Make the number the user came for the largest thing on the card and give it context ("+12% vs last month"). Set the secondary numbers in columns with their own emphasis, draw progress as a bar where there is progress to show, and add depth and corners last.
+
+### Radius and padding, picked together
+
+- **Radius is a brand choice, not a function of size.** Vercel uses 6px on most cards, a wide Stripe card uses 8px, and an Apple tile less than half that width uses 28px. Sharper corners read as serious, rounder ones as friendly. Pick the radius once in the tokens (§2) and use it at every card size. Squircle corners are the same kind of decision (§11 Smoother corners).
+- **Padding at least as large as the radius.** A big corner cuts into the space the content sits in, so a 28px radius with 12px padding lets text poke into the curve. Choose the two together and start with padding no smaller than the radius.
+- **Nested corners share a center.** Each corner is part of a circle. When a rounded element sits inside a rounded container (an image, an input, an inner tile, a button), the gap between them stays even only if both circles share a center. That happens when inner radius = outer radius minus the gap. Same radius on both makes the gap swell at the corners. The formula breaks once the gap exceeds the outer radius: 12px radius with 24px padding gives -12px, so square corners. At that distance the eye can't compare the two curves anyway, so fall back to a small radius token. `max()` covers both cases:
+
+  ```scss
+  .card {
+    --pad: 1rem;
+    padding: var(--pad);
+    border-radius: var(--radius-lg);
+
+    > img {
+      border-radius: max(var(--radius-sm), calc(var(--radius-lg) - var(--pad)));
+    }
+  }
+  ```
+
+  This is for rounded content inside one container. It doesn't license a card inside a card (§4).
+- **Equal padding has to look equal.** Line height adds space above the first line and below the last, so the top padding looks bigger than the sides. Trim it with `text-box` (§11 Optical padding).
+
+### Browse cards: built to win the click
+
+A browse card sits next to five others while the user compares them. Its job is to win the click. Describing the item is the detail page's job.
+
+- **Cut every field the click doesn't need.** For each field, ask whether the user would still click without it. If yes, cut it. Shrinking the detail page into a card keeps all of it, and nobody reads that while comparing six rooms. The cut fields stay on the detail page (§15).
+- **Let the image be the edge.** A box around a photo-led card pads the photo and shrinks it. Run the photo to the card's edge and pad only the text, or drop the box entirely. The photo's edge already marks the card, and the text gets the full width, as on YouTube.
+- **Reserve the image's space.** Give media an `aspect-ratio` so long text can't squeeze it and it doesn't collapse while loading. Show a placeholder: the skeleton while it loads (§7), a neutral fill with an icon when there is no image. Never an empty or squashed box.
+- **Tell the truth about missing data.** A listing with no reviews says "New". A zero claims something went badly, and a blank where the rating should be looks like a bug (§18 Worst-case moments).
+- **Icons over media work on any image.** A bookmark or heart laid on a photo vanishes on a light image or a dark one. Give it a dark fill with a light edge, or the reverse, or put it in a filled circle. Check it on the brightest and the darkest image you have.
+- **Whole card clickable, buttons on top.** A button can't sit inside a link. Make the title the link and stretch its hit area over the card with `::after { content: ""; position: absolute; inset: 0 }`, with the card as the positioned ancestor. Then place the bookmark or menu button as a sibling of the link, raised above the stretched area with `position: relative` and a z-index from the layer scale (§2).
+- **Row gap larger than column gap.** In a grid where text sits under each image, equal gaps leave every title as close to the image below it as to its own. Make the row gap about double the column gap, as YouTube does, so the text groups with its image (§4 Whitespace groups).
+- **Size sets the reading order.** Four equal cards give no starting point. Make one larger, the newest post or the featured item, and it gets read first (§4 Emphasis is relative). A larger card can also rearrange its content for the room it gets (§11 Container queries).
+
+### Cards or rows: what is the user doing right now?
+
+Picking with the eyes, use cards. Comparing numbers or reading names, use rows. Finding the cheapest flight in a card grid means hunting each card for its price. In rows the prices share one right-aligned column and the answer takes a glance (§14 Numeric columns). YouTube shows the same videos both ways: a grid on the home feed, where thumbnails do the selling, and rows in search results, where people read titles. Spotify puts both on one artist page, because people pick an album by its cover and a song by its name. Choose by what the user is doing on this screen, not by what the data is.
+
+### Pricing cards: decide before reading
+
+- **One filled button, on the recommended plan.** With equal buttons the user reads every price, then every heading, then every feature list. One filled button says which next step is expected. Give the same card an accent border and the lighter background and it reads as the chosen one before the user reads a word (the selection-state exception in §4). Every other plan stays outlined and plain. One offer and annual by default still apply (§16 Paywalls).
+- **Line up the rows across cards.** One longer description pushes that card's price and button down, and nothing aligns. `margin-top: auto` on the button fixes it only when the button is the last element. When features sit under the button, make the cards share rows with `subgrid` (§11).
+
+### Answer the worry beside the button
+
+Right before a click, users hesitate. Am I paying the second I press this? Answer it in one line directly under the button: "You won't be charged yet" on a booking form, "Cancel anytime" on a pricing card, "No card needed" on a signup form. The other common worry is fees and taxes showing up later, so put the total with taxes above the button (§20). Find what this user worries about at this click and write that line. It costs one line of text.
+
+On a long detail page, keep the booking or checkout card on screen so the button is there the moment the user decides:
+
+```scss
+.booking {
+  position: sticky;
+  top: calc(var(--header-height, 3.5rem) + 1rem);
+  align-self: start;
+}
+```
+
+`align-self: start` matters in a grid or flex column. A stretched item fills the column and has no room to stick.

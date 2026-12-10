@@ -34,16 +34,17 @@ Read the repo before asking anything. On a large repo fan out two `scout` tasks 
 | §3 Typography | font family and how it loads, global line heights, text utilities |
 | §4 Layout | container widths, divider and spacing conventions |
 | §5 Optimistic updates | the framework's mutation pattern (remote functions, React Query `onMutate`, server actions, SWR `mutate`), one canonical example with path:line |
-| §6 Buttons & inputs | loading-button component, global button/input styles, validation styling and error text class |
+| §6 Buttons & inputs | loading-button component, global button/input styles, validation styling and error text class, date picker |
 | §7 Feedback / §8 Wait | toast API, empty state, spinner or skeleton components |
 | §9 Depth | which shadow token for cards, menus, modals |
 | §10 Motion | duration tokens, reduced-motion helper, scroll-reveal utility |
 | §11 Modern CSS & HTML | the floating-panel mechanism (popover action, Floating UI, Radix), tooltip mechanism, which native features are already applied globally |
 | §12 After editing | check/lint/type commands from `package.json` (or the build tool), autofixers, browser verification: dev server URL (from scripts or config), screenshot directory, viewport sizes, anything a signed-in browser needs (`/browser-login`) |
 | §13 Anti-patterns | repo-specific mistakes the code or hooks reject |
-| §14 to §17 | dashboard components, behavioral patterns (upgrade prompts, gates), product metaphors, sound, multiplayer/shared state |
-| §18 to §19 | error/offline/empty state components, undo toast helper, soft-delete or "Recently deleted" mechanism, submenu safe-area and tooltip delay settings in the menu/tooltip library, double-click handling, autosave pattern |
+| §14 to §17 | dashboard components, behavioral patterns (upgrade prompts, gates), first-run setup flow, product metaphors, sound, multiplayer/shared state |
+| §18 to §19 | error/offline/empty state components, undo toast helper, soft-delete or "Recently deleted" mechanism, record link and hover-preview card components, submenu safe-area and tooltip delay settings in the menu/tooltip library, double-click handling, autosave pattern |
 | §20 Money trust | fee/quote breakdown component, transaction status enum and the screen each state renders, freeze and limit controls, balance-masking toggle and where it persists, support channels and their entry points |
+| §21 Cards | card component and its variants, radius and padding tokens, image placeholder or skeleton, stretched-link pattern for clickable cards, icon-over-media button style, pricing card component and which plan it marks as recommended |
 
 A fact you could not confirm in code is not written. Keep it for the questions below.
 
