@@ -47,31 +47,27 @@ second turn. That pair fired 342 times in 14 days. Collapse it:
 
 The agent name selects the model, so pick it by what the work needs, not by habit.
 
-- `scout` runs Haiku at high thinking: read-only mapping, breadth searches, dependency and
-  API lookups.
-- `sonic` runs Haiku at high thinking. It is the **default worker**: any task whose
-  outcome you can state up front goes to `sonic`, not `task`. That covers edits whose
-  location and shape you already know, pattern-following changes across files, renames,
-  docs and changelog updates, running a command and reporting the result, and data
-  collection. If you could write the acceptance check before it starts, it is a `sonic`
-  task.
-- `task` runs Opus; `reviewer` and `security-reviewer` run Fable. Use `task` only when the
-  work needs design choices, debugging with an open cause, or correctness judgment across
-  modules. Choosing between `sonic` and `task`, pick `sonic`. All three are pinned to
-  `high` thinking.
+**Opus decides; smaller models write code.** Opus owns design, scope, and any call that needs judgment. Haiku implements once those decisions are made.
+
+- `task` runs Opus. It owns design decisions: choosing an approach, scoping a change, debugging when the cause is still open, and correctness judgment across modules. It also writes code when the work is the hard part. Split the implementation out to `sonic` once the design is settled.
+- `sonic` runs Haiku at medium thinking. It writes code, tests, and edits against a spec that already contains the decisions: exact files, signatures, expected behavior, and an acceptance check. Do not hand it an open design question; that goes to `task`.
+- `scout` runs Haiku at medium thinking: read-only mapping, breadth searches, dependency and API lookups. Its findings are leads, not conclusions: verify anything load-bearing yourself before acting on it.
+- `reviewer` and `security-reviewer` run Fable 5.2 at high thinking.
+- **Escalate on a wrong result, not with another Haiku spawn.** If a `sonic` or `scout` result is wrong or incomplete, the fix goes to `task` (Opus). A slice that turns out to need judgment stays on Opus.
 - Pass `effort: lo|med|hi` per spawn to dial thinking inside the tier. On Opus they map to
   `low`/`medium`/`high` (its ladder is trimmed to those three in `models.yml`);
   `task.maxEffort: high` caps every other model at `high`.
-- Never hand read-only research to an Opus agent because the question feels important.
-  Give `scout` a sharper brief instead.
+- Never hand read-only breadth research to an Opus agent because the question feels
+  important; give `scout` a sharper brief. Questions that need reasoning about behavior or
+  correctness are not breadth research: answer those on Opus.
 
 Shape matters as much as tier:
 
 - **Never spawn exactly one Opus subagent.** Half of all `task` calls did, and a single
   child is pure overhead: spawn, wait, integrate, no parallelism. Either do it inline or
   fan out two or more genuinely independent slices. Exceptions: the `designer` consult is a
-  single blocking call by design, and one `sonic` or `scout` spawn is fine when you keep
-  working while it runs, since that moves the tokens onto Haiku.
+  single blocking call by design, and one `scout` or `sonic` spawn is fine when you keep
+  working while it runs.
 - **Bound every brief.** State the budget in the task text ("≤20 tool calls, then report
   what you found"). Unbounded scouts have run 400 messages and an hour.
 - **Do not idle in `hub wait`.** 5.5h in 14 days went to a blocked main agent. Wait only

@@ -2,7 +2,7 @@ symbolPreset: nerd
 theme:
   dark: titanium
   light: light
-setupVersion: 2
+setupVersion: 3
 defaultThinkingLevel: auto
 retry:
   waitForUsageReset: true
@@ -14,14 +14,19 @@ modelRoles:
   vision: openrouter/moonshotai/kimi-k3.1-pro:max
   advisor: openrouter/z-ai/glm-5.3-flash:max
   default: anthropic/claude-opus-5-5:high
-  slow: anthropic/claude-fable-5-1
+  slow: anthropic/claude-fable-5-2
+  judge: openrouter/typesafe/jev-1.14
+prewalk:
+  auto: "off"
+  enabled: false
+  autoTarget: anthropic/claude-sonnet-5-5:medium
 task:
   enableEffort: true
   maxEffort: high
   showResolvedModelBadge: true
   agentModelOverrides:
-    scout: "@smol"
-    sonic: "@smol"
+    scout: "@tiny"
+    sonic: "@tiny"
     task: "@default"
     reviewer: "@slow:high"
     security-reviewer: "@slow:high"
@@ -58,12 +63,45 @@ bashInterceptor:
   patterns:
     - pattern: ^\s*(pnpm|npm|yarn|bun|npx|pnpx|vite|nodemon)\s+(run\s+)?(dev|start|serve|watch|preview)\b
       tool: hub
-      message: 'A dev server is almost certainly already running: list its port with `node ~/.omp/agent/bin/dev-servers.mjs` and reuse it. Only when nothing is listening, start a supervised process with the `hub` tool (op:"start").'
+      message: "A dev server is almost certainly already running: list its port with `node ~/.omp/agent/bin/dev-servers.mjs` and reuse it. Only when nothing is listening, start a supervised process with the `hub` tool (op:\"start\")."
 bash:
   patterns:
-    - match: "*pvmmvskbzfnxgkdvjsal*"
+    # The prod project ref, wherever it addresses the hosted project (db.<ref>.supabase.co,
+    # postgres.<ref> pooler user, --project-ref <ref>, --remote=<ref>, /v1/projects/<ref>, quoted).
+    # Local stack containers are named supabase_<svc>_<ref>; `_` before the ref is left out so
+    # `docker exec supabase_db_<ref> psql` and `docker logs supabase_auth_<ref>` run.
+    - match: pvmmvskbzfnxgkdvjsal*
       approval: deny
-    - match: "*env.prod*"
+    - match: "* pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*=pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*.pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*/pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*:pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*@pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*\"pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*'pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*`pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*(pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*[pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*{pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*,pvmmvskbzfnxgkdvjsal*"
+      approval: deny
+    - match: "*pvmmvskbzfnxgkdvjsal.*"
+      approval: deny
+    # The prod env file; the leading dot keeps wrangler.toml's [env.prod] sections out.
+    - match: "*.env.prod*"
       approval: deny
     - match: "*--no-preserve-root*"
       approval: deny
@@ -75,13 +113,30 @@ bash:
       approval: deny
     - match: "*:|:&*"
       approval: deny
-    - match: "*curl*|*bash*"
+    # A shell right after the pipe: `curl … | grep snapshot` or `| wc` with "sh" later is fine.
+    - match: "*curl*| sh*"
       approval: prompt
-    - match: "*curl*|*sh*"
+    - match: "*curl*|sh*"
       approval: prompt
-    - match: "*wget*|*bash*"
+    - match: "*curl*| bash*"
       approval: prompt
-    - match: "*wget*|*sh*"
+    - match: "*curl*|bash*"
+      approval: prompt
+    - match: "*curl*| /bin/sh*"
+      approval: prompt
+    - match: "*curl*| /bin/bash*"
+      approval: prompt
+    - match: "*wget*| sh*"
+      approval: prompt
+    - match: "*wget*|sh*"
+      approval: prompt
+    - match: "*wget*| bash*"
+      approval: prompt
+    - match: "*wget*|bash*"
+      approval: prompt
+    - match: "*wget*| /bin/sh*"
+      approval: prompt
+    - match: "*wget*| /bin/bash*"
       approval: prompt
     - match: "*/etc/passwd*"
       approval: prompt
@@ -107,7 +162,31 @@ bash:
       approval: prompt
     - match: "*reboot*"
       approval: prompt
-    - match: "*rm -fr /*"
+    # Root and top-level system or mount dirs only; /tmp/<scratch> cleanup runs unprompted. `*` is
+    # the only wildcard, so a shell-expanded `rm -rf /*` is not distinguishable and not covered.
+    - match: "*rm -fr /"
+      approval: prompt
+    - match: "*rm -fr / *"
+      approval: prompt
+    - match: "*rm -fr /home*"
+      approval: prompt
+    - match: "*rm -fr /root*"
+      approval: prompt
+    - match: "*rm -fr /etc*"
+      approval: prompt
+    - match: "*rm -fr /usr*"
+      approval: prompt
+    - match: "*rm -fr /var*"
+      approval: prompt
+    - match: "*rm -fr /boot*"
+      approval: prompt
+    - match: "*rm -fr /opt*"
+      approval: prompt
+    - match: "*rm -fr /mnt*"
+      approval: prompt
+    - match: "*rm -fr /media*"
+      approval: prompt
+    - match: "*rm -fr /run*"
       approval: prompt
     - match: wrangler kv*--local*
       approval: allow
@@ -120,6 +199,8 @@ bash:
     - match: "*supabase db reset*--project-ref*"
       approval: deny
     - match: "*supabase db reset*--db-url*"
+      approval: deny
+    - match: "*supabase db reset*--remote*"
       approval: deny
     - match: "*wrangler deploy*"
       approval: deny
@@ -170,6 +251,8 @@ bash:
     - match: "*supabase*--project-ref*"
       approval: prompt
     - match: "*supabase*--db-url*"
+      approval: prompt
+    - match: "*supabase*--remote*"
       approval: prompt
     - match: "*supabase db push*"
       approval: prompt
@@ -560,7 +643,29 @@ bash:
       eval: true
     - match: "*sudo *"
       approval: prompt
-    - match: "*rm -rf /*"
+    - match: "*rm -rf /"
+      approval: prompt
+    - match: "*rm -rf / *"
+      approval: prompt
+    - match: "*rm -rf /home*"
+      approval: prompt
+    - match: "*rm -rf /root*"
+      approval: prompt
+    - match: "*rm -rf /etc*"
+      approval: prompt
+    - match: "*rm -rf /usr*"
+      approval: prompt
+    - match: "*rm -rf /var*"
+      approval: prompt
+    - match: "*rm -rf /boot*"
+      approval: prompt
+    - match: "*rm -rf /opt*"
+      approval: prompt
+    - match: "*rm -rf /mnt*"
+      approval: prompt
+    - match: "*rm -rf /media*"
+      approval: prompt
+    - match: "*rm -rf /run*"
       approval: prompt
     - match: "*rm -rf .git*"
       approval: prompt
@@ -605,3 +710,6 @@ dev:
   autoqaConsent: granted
 claudeResets:
   autoRedeem: "no"
+update:
+  auto: true
+hideThinkingBlock: true

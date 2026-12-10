@@ -6,6 +6,8 @@ providers:
           mode: anthropic-adaptive
           efforts: [low, medium, high]
           supportsDisplay: true
+      claude-haiku-5-5:
+        contextWindow: 1000000
   openrouter:
     modelOverrides:
       moonshotai/kimi-k3:
