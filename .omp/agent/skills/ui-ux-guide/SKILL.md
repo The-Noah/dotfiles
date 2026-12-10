@@ -1,6 +1,6 @@
 ---
 name: ui-ux-guide
-description: Project-independent UI/UX rules. Use whenever creating, editing, designing, or reviewing any user-facing surface (pages, forms, modals, components, dashboards, dialogs, panels, tables, cards, paywalls, anything that renders). Covers the reuse procedure, token discipline, scannable layout (edge-locked alignment, relative emphasis, container nesting, row differentiation), optimistic-update policy, required button/input states, feedback and wait-time UX, modern CSS (floating panels, anchor positioning, scroll-margin, scroll-snap, `:user-invalid`, `:focus-visible`, the `lh` unit, `field-sizing: content`, `text-box` trim, `corner-shape`, subgrid, container queries), rendered-UI verification, dashboard density, behavioral design, paywall structure (one offer, annual default, trial over discount), product loops, onboarding that sets the product up instead of explaining it, purpose before pattern (every part borrowed from another product answers a question in this one, Tesler's law), premium feel (undo, error recovery, cross-screen consistency, linked records and hover previews instead of sidebar round trips, designed failure/offline/empty states, breaking the product on purpose), reading intent (when a click should wait, submenu aim triangles, tooltip warm-up, drag auto-scroll, act-then-undo over confirm modals, autosave, commit on release), trust around money (looking established, fees shown before payment, irreversible-loss warnings, designed transaction status screens, freeze and hide-balance switches, reachable human support), and cards (layout before the box, nested corner radius, padding against radius, browse cards that win the click, cards versus rows, pricing-card emphasis and alignment, answering the worry beside the button). Pair with the project's `design-system` skill when one exists; it names the tokens, components and commands.
+description: "Project-independent UI/UX rules. Use whenever creating, editing, designing, or reviewing any user-facing surface (pages, forms, modals, components, dashboards, dialogs, panels, tables, cards, paywalls, anything that renders). Covers the reuse procedure, token discipline, dark-mode elevation (higher is lighter), type styles and casing, scannable layout (edge-locked alignment, relative emphasis, container nesting, row differentiation, spacing by relationship, control heights), tabular numbers, touch target size, optimistic-update policy, required button/input states (bordered-control hover, translucent hover and selected tints, footer action order), feedback and wait-time UX, menu motion, modern CSS (floating panels, anchor positioning, scroll-margin, scroll-snap, `:user-invalid`, `:focus-visible`, the `lh` unit, `field-sizing: content`, `text-box` trim, `corner-shape`, `color-scheme`, subgrid, container queries), rendered-UI verification, dashboard density, status color strength, behavioral design, paywall structure (one offer, annual default, trial over discount), product loops, onboarding that sets the product up instead of explaining it, purpose before pattern (every part borrowed from another product answers a question in this one, Tesler's law), premium feel (undo, error recovery, cross-screen consistency, linked records and hover previews instead of sidebar round trips, designed failure/offline/empty states, breaking the product on purpose), reading intent (when a click should wait, submenu aim triangles, tooltip warm-up, drag auto-scroll, act-then-undo over confirm modals, escalating destructive buttons, autosave, commit on release), trust around money (looking established, fees shown before payment, irreversible-loss warnings, designed transaction status screens, freeze and hide-balance switches, reachable human support), and cards (layout before the box, nested corner radius handed down from the container, padding against radius, image fallbacks, browse cards that win the click, cards versus rows, pricing-card emphasis and alignment, answering the worry beside the button). Pair with the project's `design-system` skill when one exists; it names the tokens, components and commands."
 ---
 
 # UI/UX guide
@@ -23,7 +23,7 @@ Skip 1 to 3 and you will invent duplicate components and styles. A lint hook can
 
 - **Components.** Import shared components through the project alias. Never reimplement a modal, card or table because the existing API "almost fits". Extend the component (add a prop) before forking it.
 - **Styles.** Nest selectors. Where the framework scopes CSS per component (Svelte, Vue SFCs, CSS modules), use relative selectors (`button { ... }`, `.row > .item`), because redundant class names add noise. Keep class names minimal (`.row`, `.actions`, not `.lead-detail-panel-actions-row`).
-- **Icons.** One icon registry per project. No inline SVG icons in pages or ordinary components. Illustrations are drawings, not UI, and may be the exception; the project skill says where they live.
+- **Icons.** One icon registry per project. No inline SVG icons in pages or ordinary components. Illustrations are drawings, not UI, and may be the exception; the project skill says where they live. One stroke style across the set; filled icons only for media controls and ratings. Size follows the control: 20px in medium fields, 16px in buttons, select triggers and compact controls. Icons rest in the subtle text color and darken to the muted text color when their control is hovered or active.
 - **Subpage navigation.** Prefer breadcrumbs over a single "Back" link on detail pages and subpages. Breadcrumbs show the full path and the current item. Keep a bare back link for flows whose parent has no stable URL, like a wizard step.
 - **People get faces.** Whenever you render a person who belongs to the workspace (list row, table row, detail header, assignee or owner field, comment or activity byline, a picker where one is selected), put an avatar next to their name. Never a bare name string. Show the uploaded photo when there is one and fall back to colored initials. In a selection control the avatar goes in the trigger (current selection) and in each option. Small in dense rows and options, medium in lists, large in detail headers.
 
@@ -32,6 +32,7 @@ Skip 1 to 3 and you will invent duplicate components and styles. A lint hook can
 - Every color, radius, shadow, width, z-index and duration comes from a token. No hex, `rgb()` or `hsl()` literal in a component. If a color genuinely doesn't exist yet, add the token first.
 - **Never set `z-index` to a magic number.** Use the project's layer scale. If you need a new layer, add it to the scale.
 - **Dark mode comes from the tokens.** Don't hardcode a value that has to change with the theme.
+- **In dark mode, higher is lighter.** Shadows barely show on a dark background, so dark mode shows height with lightness. The page is dark grey, never black. A card is one shade lighter, something sitting on a card (a selected tab) lighter again, and popovers, menus and dialogs lightest. Recessed wells inside a card (code blocks) go a shade darker than the card. Give each element the surface token for its height instead of reusing the card token everywhere. Dark-mode borders are translucent white, so one border token reads the same on every level.
 - Deriving a one-off variant from a token is fine (§11 relative colors). A near-duplicate literal is not.
 
 ## 3. Typography (use existing styles, don't override)
@@ -39,14 +40,19 @@ Skip 1 to 3 and you will invent duplicate components and styles. A lint hook can
 - **Never override `font-size` on a heading.** Use `<h1>` to `<h6>` semantically and let the global ramp size them. Pick the right tag instead.
 - One font family, loaded globally, never imported in a component. Prefer a self-hosted font so first paint never waits on a third-party stylesheet.
 - For meta text, captions and muted text, use the project's text utilities. If you need a non-heading size that no utility covers, add a utility to the global stylesheet rather than inlining it.
+- **Text styles set every property at once.** A named text style bundles size, line height, letter spacing and weight. Use it whole, and never stack a separate font-size, line-height, letter-spacing or weight utility on top of it. Letter spacing tightens as size grows (slightly negative on large text, zero on small), and line heights land on the 4pt grid (§4).
+- **Numbers people compare use tabular figures** (§14 Numeric columns).
 - `text-wrap: balance` on headings and `text-wrap: pretty` on paragraphs belong in global CSS. Don't re-declare them per component, and don't fight them with manual `<br>` or fixed widths.
 - **Buttons use sentence case** ("Save changes"). **Titles use title case** ("Lead Details").
+- **No all-caps text.** Never set words or sentences in capitals, typed or through `text-transform: uppercase`. That includes eyebrows, badges and table headers. Acronyms, codes and initials (API, LAX, #FFFFFF) keep their normal form.
 
 ## 4. Layout & spacing
 
 Nobody reads a screen top to bottom. A user arrives with one question ("when is this due?", "who owns this?", "what do I owe?") and hunts until they find it, then acts. Layout's job is to make that answer reachable in one scan, not to look tidy. Every rule below serves the hunt.
 
-- **4pt grid.** Spacing values: `0.25rem`, `0.5rem`, `0.75rem`, `1rem`, `1.5rem`, `2rem`. Never `0.3rem`, `0.6rem`, `13px`.
+- **4pt grid.** Every padding, margin, gap, offset and size is a whole multiple of `0.25rem`: `0.25rem`, `0.5rem`, `0.75rem`, `1rem`, `1.25rem`, `1.5rem`, `2rem`, `2.5rem`, `3rem`. Never `0.3rem`, `0.375rem`, `13px`. Only 1 or 2px hairlines (borders, rings, underlines) sit off the grid.
+  - **Pick the gap by how related two things are.** Inside a control (icon to label, control padding): `0.5rem` to `1rem`. Between related items or fields: `1rem` to `1.5rem`. Card padding: `1.25rem` to `1.5rem`. Between page sections: `2rem` to `3rem`.
+  - **Control heights come from one scale**: `2.5rem`, `2.25rem`, `2rem`, `1.75rem` (40, 36, 32, 28px). The default control takes one size and compact controls step down from it. Touch screens get taller controls (§6).
 - **Edge-lock, don't center.** Read a receipt: item names flush left, prices flush right, nothing floating in the middle. Do the same for any row that pairs a thing with its value (list item + status, field + amount, name + timestamp, label + count): `display: flex; justify-content: space-between`, or a grid whose trailing column is `text-align: right`. Two hard edges give the eye two reliable scan columns, which is exactly why a receipt needs no dividers, leader dots or boxes. Centered text inside a row or card body destroys both edges and makes the user re-find the start of every line. Center only genuinely standalone content: an empty state, a modal's single confirm action, a marketing hero.
 - **Alignment instead of decoration.** When a block reads as unstructured, the fix is almost always alignment, not a divider, border, or extra padding. Line up the left edges, line up the right edges, share a baseline. Add a rule line only when two adjacent groups must be separated and spacing genuinely cannot do it.
 - **Hierarchy via size and weight**, not color. Primary actions are larger or filled; secondary ones are smaller or outlined. The one exception is a selection state: the recommended or selected card in a set may carry an accent border and the lighter background, next to the only filled button (§21 Pricing cards).
@@ -88,6 +94,10 @@ Inputs additionally need:
 - **Error**: danger-colored border, danger-colored text, and a descriptive message below the field.
 - **Warning**: warning-colored border for soft issues.
 
+**Bordered controls keep their fill on hover.** Text fields, selectable tiles, select triggers and outline buttons stay their resting color on hover, and only the border darkens one step. A grey fill on a field reads as disabled, so hover never uses one. Borderless controls (ghost buttons, menu items, rows) take the hover tint (§11 Hover and selected tints).
+
+**Touch-size controls.** On a coarse pointer, buttons, fields and select triggers grow to at least 44px tall, and icon buttons to 44px square. Key it on `@media (pointer: coarse)`, not on viewport width: a narrow desktop window still has a mouse, and a tablet in landscape still has a finger.
+
 **Validation errors look the same everywhere.** Error styling lives in the global stylesheet, keyed on `:user-invalid` and `aria-invalid="true"`, plus one message class. Express the rule as a native constraint first (`required`, `type="email"`, `pattern`, `min`/`max`, `minlength`) and the border needs no JS at all. For a rule no constraint can express (slug availability, cross-field checks) and for the message text itself:
 
 - Set `aria-invalid="true"` on the input and render the message right below it.
@@ -96,6 +106,8 @@ Inputs additionally need:
 - Local error styles in a component are a smell. Add the rule to the global stylesheet so every form matches.
 
 **Reassurance delay**: critical confirmations (payment submit, "delete account") hold the loading state for at least 1s even if the response is faster, because instant success on a big action feels wrong.
+
+**Footer actions sit on the right.** In a dialog or card footer the actions are right-aligned. Cancel is a neutral outline button, and the confirm is the filled primary, furthest right, where the eye finishes the row. A standalone dialog with a single action may center it (§4 Edge-lock).
 
 ## 7. Feedback (every action gets a response)
 
@@ -115,7 +127,7 @@ Inputs additionally need:
 ## 9. Depth & overlays
 
 - **Shadows sparingly.** The small shadow for cards, the medium one for menus, the large one only for top-of-stack modals. Higher blur with lower opacity reads as subtle.
-- **Card depth via a lighter background**, not a bigger shadow. The card the user acts on gets it; a box that only separates information gets a thin border (§21).
+- **Card depth via a lighter background**, not a bigger shadow. The card the user acts on gets it; a box that only separates information gets a thin border (§21). In dark mode lightness carries all of the depth (§2 higher is lighter).
 - **Text over images**: a gradient (`linear-gradient(to top, <overlay token>, transparent)`) or progressive blur. Never a flat black tint, and use overlay tokens, not raw rgba.
 
 ## 10. Micro-interactions
@@ -124,6 +136,7 @@ Inputs additionally need:
 - Confirm actions with motion: a chip slides in, a row briefly highlights in the light accent color, a checkbox checks with a tick animation.
 - Don't animate everything. Animate the thing the user just changed.
 - Wrap decorative motion in `prefers-reduced-motion: no-preference`, or the project's motion mixin, so reduced-motion users don't get it.
+- **Menus grow from their trigger.** A popover, menu or select panel opens from the trigger's side (`transform-origin` set from the anchor), starting at scale 0.97 and transparent, in about 150ms. It closes faster, about 120ms, because the user has already decided and is waiting on what's underneath. Under reduced motion the panel fades instead of scaling. Removing the transition altogether makes it blink in and out.
 - **Staggered reveal plus hover.** When an element has both a staggered scroll-reveal and `:hover` transitions (a card that fades in and lifts on hover), carry the stagger delay only on the entrance properties. Putting it on `transition-delay`, or on the whole shorthand, delays hover by the entrance delay and makes it feel laggy:
   ```scss
   transition:
@@ -194,6 +207,35 @@ When you need a one-off variant of an existing token (a slightly lighter hover, 
 ```
 
 Prefer an existing light/dark variant token when one fits. Derive only when none does, and if you derive the same variant repeatedly, promote it to a real token.
+
+### Hover and selected tints: translucent, one step apart
+
+Draw hover and selected backgrounds as a translucent tint of the text color, not a solid grey. A solid grey picked for a white card turns muddy on the page background and vanishes on a popover. A tint darkens whatever sits under it in light mode and lightens it in dark mode, so one token works on every surface level.
+
+```scss
+:root {
+  --hover: color-mix(in srgb, var(--fg) 4%, transparent);
+  --selected: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+```
+
+Dark mode usually needs a slightly higher percentage (around 6% and 12%). Selected stays a step stronger than hover, so a hovered row never looks chosen, and in a menu the highlighted item stays a step below the chosen one. Bordered controls don't take the tint (§6).
+
+### Native controls follow the theme: `color-scheme`
+
+Set `color-scheme` on the root to match the active theme. Without it a dark page keeps light scrollbars, light native form controls and date pickers, and a white default canvas that flashes before the styles load.
+
+```scss
+html {
+  color-scheme: light;
+
+  &.dark {
+    color-scheme: dark;
+  }
+}
+```
+
+An app that follows the OS with no theme toggle sets `color-scheme: light dark` once.
 
 ### Fragment jumps: `scroll-margin` on the target
 
@@ -463,11 +505,27 @@ An element can't query its own size, so style the card's children, not the card.
 - A browse card that is the detail page shrunk down, carrying fields nobody needs to decide on the click (§21).
 - A rating shown as zero, or hidden, for an item that has no reviews yet instead of saying it is new (§21).
 - An icon over a photo with no fill or edge, so it disappears on light or dark images (§21).
-- A button nested inside a card's link (§21).
+- An interactive element inside another: a button inside a card's link, a Reset action inside an accordion trigger (§21).
 - Equal row and column gaps in a card grid with text under each image (§21).
 - A card grid for items the user compares by number or name (§21).
 - Pricing cards with identical buttons and no recommended plan, or with prices and buttons that drift out of line across cards (§21).
 - A pay, book or signup button with nothing under it to answer the worry the user has at that click (§21).
+- Prices, stats, table numbers or timers in proportional figures, so columns drift and live values jitter (§14).
+- Touch screens getting the same 32 to 36px controls as the mouse layout, or touch sizing keyed on viewport width (§6).
+- A pure black dark-mode page, or the card surface token reused for every level in dark mode (§2).
+- A solid grey hover color that works on one surface and vanishes on another, or hover and selected drawn the same (§11).
+- A large solid status fill (a red banner, a green panel) where a pale tint with dark status text would do (§14).
+- A text field, tile or outline button that fills grey on hover (§6).
+- A solid danger button that only opens the confirm dialog, so the first click looks as final as the last (§19).
+- Left-aligned footer actions, or the confirm placed left of Cancel (§6).
+- A menu that scales from its center instead of its trigger, closes slower than it opens, or drops all transition under reduced motion (§10).
+- Spacing off the 4pt grid, or control heights outside the scale (§4).
+- Outline and filled icons mixed in one UI, icon sizes picked per screen, or icons at full text color by default (§1).
+- `text-transform: uppercase` on labels, eyebrows, badges or table headers (§3).
+- A named text style with a separate font-size, line-height, letter-spacing or weight utility stacked on it (§3).
+- A dark theme without `color-scheme`, so scrollbars and native controls stay light (§11).
+- A grey box, stock photo or empty frame where an item has no image (§21).
+- Child radii hand-computed per component instead of derived from the container's `--radius-parent` (§21).
 
 ## 14. Dashboard design principles
 
@@ -477,8 +535,9 @@ Three principles for dashboards, tables, and dense data surfaces. They assume th
 
 - Match the UI pattern to the data type. Categorical values (status, department, employment type) become chips or badges, not plain text. Sequential events become a timeline, not a time-sorted table. Don't default everything to rows of text.
 - **Numeric columns**: right-align by place value so digits line up (the receipt rule, §4), and format consistently (fixed decimals, thousands separators). Never left-align money or counts.
+- **Tabular figures for numbers people compare.** In proportional figures a 1 is narrower than an 8, so right-aligned columns still drift and a ticking timer jitters as its digits change width. Set `font-variant-numeric: tabular-nums` once on the table, stat card or chart container, not on every cell. It belongs on tables, stats, prices, deltas, chart axes and tooltips, timestamps, durations and counters. Numbers in running text ("3 new messages") keep proportional figures. Monospace text is already tabular.
 - **Long text**: truncate with an ellipsis and expose the full value on hover and focus through the tooltip mechanism (§11), not `title`. Don't let one long cell blow out row height or column width.
-- **Semantic color, not decoration**: color encodes a data state (overdue = danger, healthy = success, pending = warning). Never color for visual flourish. Pull states from tokens (§2).
+- **Semantic color, not decoration**: color encodes a data state (overdue = danger, healthy = success, pending = warning). Never color for visual flourish. Pull states from tokens (§2). Match the strength to the size. Inline messages and alerts get a pale status background, dark status text and a status-colored icon. Solid status fills are only for small marks that must catch the eye, like a badge or a dot. A large solid red or green area reads as an alarm.
 - **Differentiate, don't thin out.** Dense is fine; uniform is not. A wall of same-size, same-weight text has no landmarks, so every lookup restarts at the top. Give each row at least one non-text anchor the eye can lock onto: an avatar for a person (required anyway, §1, and recognized faster than a name), a color-coded status chip, a leading icon, or the one number that matters set in a heavier weight. Then **group rows under headers by whatever the user is hunting by** (due today / this week / later, by stage, by assignee, by location), so one long list becomes several short ones. Anchors and grouping buy scannability without removing information (§15).
 - **Show, don't tell.** A stop sign is recognized before the word "stop" is read. Where a value has a shape, draw it: a layout option renders a miniature of that layout, a route shows a map thumbnail, a color setting shows the color, a status shows its chip, a file shows its thumbnail. Reserve prose for things with no visual form. Recognition beats reading, so a diagram or icon removes the tooltip or paragraph that would otherwise explain it. This never replaces the accessible name: icon-only controls still carry an `aria-label` and a visible tooltip (§11).
 
@@ -652,6 +711,7 @@ Most of the time the user meant it. A confirm modal makes the 99% confirm what t
 - **Delay the side effect, not the feedback.** Gmail says the message is sent right away and holds the actual send for 5 seconds (configurable up to 30) with Undo in the toast. That is seven times the AirPod delay and nobody notices it, because the UI already reported success. Use this for anything that leaves the system and can't be recalled once it has (an email, a notification to other people, an outgoing webhook).
 - **Autosave instead of Save.** Settings save each field on change and confirm inline with "Saved" (§7). Editors save on their own, periodically or on change. Autosave needs a way back to replace Cancel: undo within the session, and version history for documents. A user might save a file a hundred times for every once they need an old version, so the history can live behind a menu.
 - **Keep the confirm for the irreversible and the unusual.** Moving money, a bulk send (an email to 10,000 recipients), a hard delete with no soft delete behind it, an action the user rarely performs. These keep a confirm step and stay deliberate (§5, §6 reassurance delay). Undo works only when there is something to undo.
+- **Destructive emphasis climbs with commitment.** The button that opens the confirm is an outline or soft danger button. Only the final confirm inside the dialog is solid danger. A solid red trigger makes the first click look as final as the last.
 
 ### Commit on release, so every press can be cancelled
 
@@ -722,6 +782,22 @@ A card groups everything about one thing: a listing, a plan, a video, a metric. 
   ```
 
   This is for rounded content inside one container. It doesn't license a card inside a card (§4).
+- **Let the container hand its radius down.** When several children hug one container (menu items in a popover, segmented tabs in their tray, tiles in a group), set the radius once on the container as a custom property and let each child subtract the padding. Changing the container's radius or padding token then keeps every child concentric.
+
+  ```scss
+  .menu {
+    --radius-parent: var(--radius-2xl);
+    --pad: 0.5rem;
+    border-radius: var(--radius-parent);
+    padding: var(--pad);
+
+    > .item {
+      border-radius: max(0px, calc(var(--radius-parent) - var(--pad)));
+    }
+  }
+  ```
+
+  Children this close to the edge rarely push the result below zero, so clamping at `0px` is enough here.
 - **Equal padding has to look equal.** Line height adds space above the first line and below the last, so the top padding looks bigger than the sides. Trim it with `text-box` (§11 Optical padding).
 
 ### Browse cards: built to win the click
@@ -730,10 +806,10 @@ A browse card sits next to five others while the user compares them. Its job is 
 
 - **Cut every field the click doesn't need.** For each field, ask whether the user would still click without it. If yes, cut it. Shrinking the detail page into a card keeps all of it, and nobody reads that while comparing six rooms. The cut fields stay on the detail page (§15).
 - **Let the image be the edge.** A box around a photo-led card pads the photo and shrinks it. Run the photo to the card's edge and pad only the text, or drop the box entirely. The photo's edge already marks the card, and the text gets the full width, as on YouTube.
-- **Reserve the image's space.** Give media an `aspect-ratio` so long text can't squeeze it and it doesn't collapse while loading. Show a placeholder: the skeleton while it loads (§7), a neutral fill with an icon when there is no image. Never an empty or squashed box.
+- **Reserve the image's space.** Give media an `aspect-ratio` so long text can't squeeze it and it doesn't collapse while loading. Show the skeleton while it loads (§7). When the item has no image, show a designed fallback: a fill from a small fixed palette of gradients or tints built from the tokens, picked by hashing the item's ID so the same item always gets the same fill. Never a flat grey box, an empty or squashed frame, or a stock photo standing in for the real thing.
 - **Tell the truth about missing data.** A listing with no reviews says "New". A zero claims something went badly, and a blank where the rating should be looks like a bug (§18 Worst-case moments).
 - **Icons over media work on any image.** A bookmark or heart laid on a photo vanishes on a light image or a dark one. Give it a dark fill with a light edge, or the reverse, or put it in a filled circle. Check it on the brightest and the darkest image you have.
-- **Whole card clickable, buttons on top.** A button can't sit inside a link. Make the title the link and stretch its hit area over the card with `::after { content: ""; position: absolute; inset: 0 }`, with the card as the positioned ancestor. Then place the bookmark or menu button as a sibling of the link, raised above the stretched area with `position: relative` and a z-index from the layer scale (§2).
+- **Whole card clickable, buttons on top.** No interactive element goes inside another: a button can't sit inside a link, and an accordion's row action (Reset) sits beside its trigger, never inside it. Make the title the link and stretch its hit area over the card with `::after { content: ""; position: absolute; inset: 0 }`, with the card as the positioned ancestor. Then place the bookmark or menu button as a sibling of the link, raised above the stretched area with `position: relative` and a z-index from the layer scale (§2).
 - **Row gap larger than column gap.** In a grid where text sits under each image, equal gaps leave every title as close to the image below it as to its own. Make the row gap about double the column gap, as YouTube does, so the text groups with its image (§4 Whitespace groups).
 - **Size sets the reading order.** Four equal cards give no starting point. Make one larger, the newest post or the featured item, and it gets read first (§4 Emphasis is relative). A larger card can also rearrange its content for the room it gets (§11 Container queries).
 
