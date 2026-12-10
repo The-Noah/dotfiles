@@ -136,6 +136,22 @@ actions:
     tags: [dotfiles]
     platforms: [macos]
 
+  # fish
+
+  - action: file.link
+    name: git-autosync script
+    src: "{{ user.home }}/dotfiles/.local/bin/git-autosync"
+    dest: "{{ user.home }}/.local/bin/git-autosync"
+    tags: [dotfiles, fish]
+    platforms: [linux, macos]
+
+  - action: file.link
+    name: fish git-autosync
+    src: "{{ user.home }}/dotfiles/.config/fish/conf.d/git-autosync.fish"
+    dest: "{{ user.home }}/.config/fish/conf.d/git-autosync.fish"
+    tags: [dotfiles, fish]
+    platforms: [linux, macos]
+
   # Zed
 
   - action: file.link

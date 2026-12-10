@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+for repo in "$@"; do
+  cd "$repo" 2>/dev/null || continue
+  git rev-parse --git-dir >/dev/null 2>&1 || continue
+
+  branch=$(git symbolic-ref --short -q HEAD) || continue          # skip detached HEAD
+  upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null) || continue
+
+  git fetch --quiet --prune || continue
+
+  # dirty worktree or staged changes -> fetch only, leave it alone
+  if ! git diff --quiet || ! git diff --cached --quiet; then
+    continue
+  fi
+
+  # only fast-forward: local must be an ancestor of upstream
+  if git merge-base --is-ancestor HEAD "$upstream"; then
+    git merge --ff-only --quiet "$upstream"
+  fi
+done
